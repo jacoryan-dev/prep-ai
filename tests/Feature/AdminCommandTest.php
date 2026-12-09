@@ -6,6 +6,7 @@ use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AdminCommandTest extends TestCase
@@ -47,5 +48,17 @@ class AdminCommandTest extends TestCase
 
         $this->assertSame(0, User::count());
         $this->assertGreaterThan(0, Question::where('active', true)->count());
+    }
+
+    public function test_it_accepts_a_leaked_password_in_production_with_a_warning()
+    {
+        $this->app['env'] = 'production';
+        Http::fake(['api.pwnedpasswords.com/*' => Http::response(strtoupper(substr(sha1('@Teste123'), 5)).':1000')]);
+
+        $this->artisan('prepai:admin', ['email' => 'admin@prepai.test', '--password' => '@Teste123'])
+            ->expectsOutputToContain('vazamentos')
+            ->assertSuccessful();
+
+        $this->assertSame('admin', User::where('email', 'admin@prepai.test')->value('role'));
     }
 }
