@@ -97,6 +97,6 @@ class SimulationBuilder
             ->whereHas('alternatives', fn (Builder $query) => $query
                 ->whereColumn('alternatives.position', 'questions.correct_position')->where('body', '<>', ''))
             ->when($last, fn (Builder $query) => $query->whereNotIn('id', DB::table('simulation_questions')
-                ->where('simulation_id', $last)->select('question_id')));
+                ->where('simulation_id', $last)->whereNotNull('question_id')->select('question_id')));
     }
 }

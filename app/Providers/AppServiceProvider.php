@@ -37,14 +37,10 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(function (): Password {
-            $rule = Password::min(8)
-                ->letters()
-                ->mixedCase()
-                ->numbers()
-                ->symbols();
-
-            return app()->isProduction() ? $rule->uncompromised() : $rule;
-        });
+        Password::defaults(fn (): Password => Password::min(8)
+            ->letters()
+            ->mixedCase()
+            ->numbers()
+            ->symbols());
     }
 }

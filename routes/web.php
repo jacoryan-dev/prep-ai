@@ -44,6 +44,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('/admin')->name('admin.')->con
     Route::get('/provas/{paper}/editar', 'editPaper')->name('paper.edit');
     Route::post('/editais/{notice}/provas', 'savePaper');
     Route::put('/provas/{paper}', 'updatePaper');
+    Route::delete('/provas/{paper}', 'destroyPaper');
     Route::get('/provas/{paper}/questoes/nova', 'newQuestion')->name('question.new');
     Route::get('/questoes/{question}/editar', 'editQuestion')->name('question.edit');
     Route::post('/provas/{paper}/questoes', 'saveQuestion');

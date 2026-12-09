@@ -94,6 +94,12 @@ button.text-link:disabled { opacity: .55; }
 .tile-icon { display: inline-grid; place-items: center; width: 43px; height: 43px; flex: 0 0 43px; border-radius: 11px; background: var(--primary-soft); color: var(--primary); }
 .tone-green { background: #e7f7f1; color: #14795e; }
 .tone-rose { background: #f4eaf2; color: #794367; }
+.tone-danger { background: #fef2f3; color: #a02d41; }
+.button-secondary.button-danger { color: #a02d41; }
+.button-secondary.button-danger:not(:disabled):hover { border-color: #ca6a79; background: #fef2f3; }
+.button-danger-solid { color: #fff; background: #a02d41; box-shadow: none; }
+.button-danger-solid:not(:disabled):hover { background: #84202f; }
+.page-heading > .actions { flex-shrink: 0; }
 .tone-red { background: #fceef0; color: #b43951; }
 .tone-neutral { background: #f2ebee; color: var(--muted); }
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: fit-content; border-radius: 30px; padding: 4px 9px; font-size: .76rem; font-weight: 660; line-height: 1.35; }

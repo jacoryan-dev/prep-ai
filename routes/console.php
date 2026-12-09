@@ -9,7 +9,7 @@ Artisan::command('prepai:admin {email} {--name=Administração} {--password=}', 
     $password = $this->option('password') ?: $this->secret('Senha do administrador');
     $validator = Validator::make(
         ['email' => $email, 'name' => $this->option('name'), 'password' => $password],
-        ['email' => ['required', 'email', 'max:255'], 'name' => ['required', 'string', 'max:255'], 'password' => ['required', 'string', Password::min(8)->letters()->mixedCase()->numbers()->symbols()]],
+        ['email' => ['required', 'email', 'max:255'], 'name' => ['required', 'string', 'max:255'], 'password' => ['required', 'string', Password::default()]],
     );
 
     if ($validator->fails()) {
@@ -18,10 +18,6 @@ Artisan::command('prepai:admin {email} {--name=Administração} {--password=}', 
         }
 
         return 1;
-    }
-
-    if (Validator::make(['password' => $password], ['password' => [Password::min(8)->uncompromised()]])->fails()) {
-        $this->warn('Atenção: essa senha aparece em vazamentos de dados conhecidos. Troque-a assim que possível.');
     }
 
     $user = User::firstOrNew(['email' => strtolower($email)]);

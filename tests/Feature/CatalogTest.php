@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Alternative;
 use App\Models\Competition;
 use App\Models\Question;
+use App\Models\ReferencePaper;
+use App\Models\Simulation;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -64,6 +67,27 @@ class CatalogTest extends TestCase
         $this->actingAs($this->admin())->put("/admin/provas/{$paper->id}", ['title' => $paper->title, 'source' => ''])->assertRedirect();
         $this->assertFalse($draft->fresh()->active);
         $this->actingAs($candidate)->getJson('/simulados/disponibilidade?'.$params)->assertOk()->assertJsonPath('count', 0);
+    }
+
+    public function test_admin_can_delete_a_reference_paper_already_used_in_simulations(): void
+    {
+        $candidate = User::where('email', 'candidato@prepai.test')->firstOrFail();
+        $simulation = Simulation::where('user_id', $candidate->id)->latest('id')->firstOrFail();
+        $paper = ReferencePaper::where('title', 'Caderno de questões demonstrativas')
+            ->whereRelation('notice', 'title', 'Edital piloto · TJRN')->firstOrFail();
+        $this->assertTrue($simulation->questions()->whereIn('question_id', $paper->questions()->pluck('id'))->exists());
+
+        $this->actingAs($candidate)->delete("/admin/provas/{$paper->id}")->assertForbidden();
+
+        $this->actingAs($this->admin())->delete("/admin/provas/{$paper->id}")
+            ->assertRedirect("/admin/editais/{$paper->notice_id}")->assertSessionHas('notice');
+
+        $this->assertModelMissing($paper);
+        $this->assertSame(0, Question::where('reference_paper_id', $paper->id)->count());
+        $this->assertSame(0, Alternative::whereNotIn('question_id', Question::select('id'))->count());
+        $this->assertSame(10, $simulation->questions()->whereNull('question_id')->count());
+        $this->actingAs($candidate)->get("/simulados/{$simulation->id}/resultado")->assertOk();
+        $this->actingAs($candidate)->get("/simulados/{$simulation->id}/revisao")->assertOk();
     }
 
     private function admin(): User

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CatalogRequest;
+use App\Models\Alternative;
 use App\Models\Competition;
 use App\Models\Notice;
 use App\Models\Question;
@@ -135,6 +136,19 @@ class CatalogController extends Controller
         }, 3);
 
         return to_route('admin.paper.show', $paper)->with('notice', 'Prova de referência salva.');
+    }
+
+    public function destroyPaper(ReferencePaper $paper)
+    {
+        $notice = $paper->notice;
+        DB::transaction(function () use ($paper) {
+            $questions = $paper->questions()->pluck('id');
+            Alternative::whereIn('question_id', $questions)->delete();
+            Question::whereIn('id', $questions)->delete();
+            $paper->delete();
+        }, 3);
+
+        return to_route('admin.notice.show', $notice)->with('notice', 'Prova de referência excluída. Os simulados já gerados continuam disponíveis.');
     }
 
     public function newQuestion(ReferencePaper $paper)

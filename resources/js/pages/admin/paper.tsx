@@ -1,5 +1,6 @@
-import { Link } from '@inertiajs/react';
-import { FileText, Plus } from 'lucide-react';
+import { Link, useForm } from '@inertiajs/react';
+import { FileText, Plus, Trash2 } from 'lucide-react';
+import { useRef } from 'react';
 import { Action, Empty, Heading, Layout, NoticeBox } from '../../components/ui';
 import type { Paper } from '../../types';
 
@@ -7,9 +8,14 @@ type Row = { id: number; statement: string | null; subject: string | null; topic
 type Page = { data: Row[]; current_page: number; last_page: number; total: number; prev_page_url: string | null; next_page_url: string | null };
 
 export default function PaperDetail({ paper, questions }: { paper: Paper; questions: Page }) {
+    const dialog = useRef<HTMLDialogElement>(null);
+    const removal = useForm({});
     return <Layout title="Prova de referência">
         <Link className="text-link back-link" href={`/admin/editais/${paper.notice.id}`}>Voltar ao edital</Link>
-        <Heading title={paper.title} description={paper.notice.title} action={<Action href={`/admin/provas/${paper.id}/editar`} secondary>Editar prova</Action>} />
+        <Heading title={paper.title} description={paper.notice.title} action={<div className="actions">
+            <Action secondary className="button-danger" onClick={() => dialog.current?.showModal()}><Trash2 size={17} /> Excluir prova</Action>
+            <Action href={`/admin/provas/${paper.id}/editar`} secondary>Editar prova</Action>
+        </div>} />
         <section className="card padded admin-detail">
             <h2>Origem da prova</h2>{paper.source ? <p className="muted">{paper.source}</p> : <NoticeBox>Informe a origem da prova para ativar suas questões.</NoticeBox>}
         </section>
@@ -30,5 +36,16 @@ export default function PaperDetail({ paper, questions }: { paper: Paper; questi
                 </nav>}
             </div>
         </section>
+        <dialog ref={dialog} className="confirm-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+            <div className="tile-icon tone-danger"><Trash2 size={21} /></div>
+            <h2 id="delete-title">Excluir prova de referência?</h2>
+            <p id="delete-description">
+                A prova <strong>{paper.title}</strong> e {questions.total === 1 ? 'a questão cadastrada nela serão excluídas' : `as ${questions.total} questões cadastradas nela serão excluídas`} do catálogo. Os simulados já gerados continuam disponíveis para os candidatos. Essa ação não pode ser desfeita.
+            </p>
+            <div className="actions">
+                <Action secondary disabled={removal.processing} onClick={() => dialog.current?.close()}>Cancelar</Action>
+                <Action className="button-danger-solid" disabled={removal.processing} onClick={() => removal.delete(`/admin/provas/${paper.id}`, { onFinish: () => dialog.current?.close() })}>{removal.processing ? 'Excluindo…' : 'Excluir prova'}</Action>
+            </div>
+        </dialog>
     </Layout>;
 }

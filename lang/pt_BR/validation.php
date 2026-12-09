@@ -20,7 +20,6 @@ return [
         'mixed' => 'A :attribute deve conter pelo menos uma letra maiúscula e uma minúscula.',
         'numbers' => 'A :attribute deve conter pelo menos um número.',
         'symbols' => 'A :attribute deve conter pelo menos um caractere especial.',
-        'uncompromised' => 'Essa :attribute apareceu em um vazamento de dados. Escolha outra.',
     ],
     'uuid' => 'Atualize a página e tente novamente.',
     'between' => ['numeric' => 'O valor de :attribute deve estar entre :min e :max.'],
