@@ -9,6 +9,7 @@ class SimulationPolicy
 {
     public function view(User $user, Simulation $simulation): bool
     {
-        return $user->role === 'candidate' && $simulation->user_id === $user->id;
+        // Each person, candidate or admin, only sees their own simulations.
+        return $user->hasRole('candidate') && $simulation->user_id === $user->id;
     }
 }

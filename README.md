@@ -71,7 +71,7 @@ npm run types:check
 npm run build
 ```
 
-A suíte usa SQLite em memória e cobre cadastro, autenticação, redefinição de senha, filtros, banco insuficiente, exclusão do último gerado, preservação dos dados da prova, bloqueio após o prazo, entrega repetida, correção e isolamento de candidato e administrador.
+A suíte usa SQLite em memória e cobre cadastro, autenticação, redefinição de senha, filtros, banco insuficiente, exclusão do último gerado, preservação dos dados da prova, bloqueio após o prazo, entrega repetida, correção, privacidade entre contas e a herança de permissões (o administrador realiza todos os casos de uso do candidato, além dos seus).
 
 | Critério | Verificação observada |
 | --- | --- |

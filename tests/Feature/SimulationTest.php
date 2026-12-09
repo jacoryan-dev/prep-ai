@@ -172,6 +172,35 @@ class SimulationTest extends TestCase
         $this->assertSame(100, $simulation->attempt()->firstOrFail()->result->metrics['blank']);
     }
 
+    public function test_admin_can_do_everything_a_candidate_does_with_their_own_simulations(): void
+    {
+        $admin = User::where('email', 'admin@prepai.test')->firstOrFail();
+        $this->actingAs($admin);
+        $notice = $this->notice('TJRN');
+        $this->get('/simulados/novo')->assertOk();
+        $this->getJson('/simulados/disponibilidade?'.http_build_query($this->configuration($notice, 5)))->assertOk();
+        $this->post('/simulados', $this->configuration($notice, 5))->assertRedirect();
+        $simulation = Simulation::where('user_id', $admin->id)->latest('id')->firstOrFail();
+        $path = '/simulados/'.$simulation->id;
+
+        $this->get($path)->assertOk();
+        $this->get($path.'/pdf')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->post($path.'/iniciar')->assertRedirect($path.'/prova');
+        $this->get($path.'/prova')->assertOk();
+        [$right, $wrong] = $simulation->questions->all();
+        $this->putJson($path.'/resposta', ['question_id' => $right->id, 'choice' => $right->snapshot['correct']])->assertNoContent();
+        $miss = collect($wrong->snapshot['options'])->firstWhere('position', '!=', $wrong->snapshot['correct'])['position'];
+        $this->putJson($path.'/resposta', ['question_id' => $wrong->id, 'choice' => $miss])->assertNoContent();
+        $this->post($path.'/entregar')->assertRedirect($path.'/resultado');
+        $this->get($path.'/resultado')->assertOk();
+        $this->get($path.'/revisao')->assertOk();
+        $this->get('/historico')->assertInertia(fn (Assert $page) => $page->has('rows', 1));
+        $this->get('/inicio')->assertOk();
+        $this->get('/admin')->assertOk();
+
+        $this->actingAs($this->candidate())->get($path)->assertForbidden();
+    }
+
     private function candidate(): User
     {
         return User::where('email', 'iniciante@prepai.test')->firstOrFail();

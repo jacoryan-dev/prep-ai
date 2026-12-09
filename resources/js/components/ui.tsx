@@ -16,22 +16,26 @@ export function Layout({ title, children }: { title: string; children: ReactNode
     const { props: { auth, flashNotice }, url } = usePage<Shared>();
     const user = auth.user!;
     const admin = user.role === 'admin';
-    const links = admin
-        ? [{ href: '/admin', title: 'Catálogo', Icon: Layers3, active: url.startsWith('/admin') }]
-        : [
+    const inAdmin = url.startsWith('/admin');
+    const groups = [
+        ...(admin ? [{ label: 'ADMINISTRAÇÃO', links: [{ href: '/admin', title: 'Catálogo', Icon: Layers3, active: inAdmin }] }] : []),
+        { label: 'ESTUDOS', links: [
             { href: '/inicio', title: 'Visão geral', Icon: LayoutDashboard, active: url === '/inicio' },
             { href: '/simulados/novo', title: 'Novo simulado', Icon: Plus, active: url.startsWith('/simulados') },
             { href: '/historico', title: 'Histórico', Icon: History, active: url.startsWith('/historico') },
-        ];
+        ] },
+    ];
     const initials = user.name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
     return <div className="shell">
         <Head title={title} />
         <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
         <aside className="sidebar">
-            <Link className="sidebar-brand" href={admin ? '/admin' : '/inicio'} aria-label="PrepAI, início"><Brand /></Link>
+            <Link className="sidebar-brand" href={inAdmin ? '/admin' : '/inicio'} aria-label="PrepAI, início"><Brand /></Link>
             <nav aria-label="Navegação principal">
-                <p className="nav-label">{admin ? 'ADMINISTRAÇÃO' : 'ESTUDOS'}</p>
-                {links.map(({ href, title: label, Icon, active }) => <Link key={href} href={href} className={`nav-item ${active ? 'nav-active' : ''}`} aria-current={active ? 'page' : undefined}><Icon size={19} /> <span>{label}</span></Link>)}
+                {groups.map((group) => <div key={group.label} className="nav-group">
+                    <p className="nav-label">{group.label}</p>
+                    {group.links.map(({ href, title: label, Icon, active }) => <Link key={href} href={href} className={`nav-item ${active ? 'nav-active' : ''}`} aria-current={active ? 'page' : undefined}><Icon size={19} /> <span>{label}</span></Link>)}
+                </div>)}
             </nav>
             <div className="sidebar-profile">
                 <div className="avatar" aria-hidden="true">{initials}</div>
@@ -41,7 +45,7 @@ export function Layout({ title, children }: { title: string; children: ReactNode
         </aside>
         <div className="main-area">
             <header className="topbar">
-                <div className="breadcrumbs"><span>{admin ? 'Administração' : 'Área do candidato'}</span><span aria-hidden="true">/</span><strong>{title}</strong></div>
+                <div className="breadcrumbs"><span>{inAdmin ? 'Administração' : 'Área do candidato'}</span><span aria-hidden="true">/</span><strong>{title}</strong></div>
             </header>
             <main id="conteudo" className="content" tabIndex={-1}>
                 {flashNotice && <NoticeBox type="success">{flashNotice}</NoticeBox>}

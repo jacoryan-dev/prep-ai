@@ -16,6 +16,15 @@ class User extends Authenticatable
 
     protected $attributes = ['role' => 'candidate'];
 
+    /**
+     * Admin is a specialization of candidate (use case generalization): it holds every
+     * candidate permission plus the catalog administration ones.
+     */
+    public function hasRole(string $role): bool
+    {
+        return $this->role === $role || $this->role === 'admin';
+    }
+
     protected function casts(): array
     {
         return ['email_verified_at' => 'datetime', 'password' => 'hashed'];

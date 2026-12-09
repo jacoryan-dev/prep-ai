@@ -23,13 +23,18 @@ class CatalogTest extends TestCase
         $this->seed();
     }
 
-    public function test_admin_routes_are_protected_and_admin_cannot_access_a_candidate_history(): void
+    public function test_admin_routes_are_protected_and_admin_inherits_candidate_routes(): void
     {
         $this->get('/admin')->assertRedirect('/login');
         $candidate = User::where('email', 'candidato@prepai.test')->firstOrFail();
         $this->actingAs($candidate)->get('/admin')->assertForbidden();
         $this->post('/admin/concursos', ['name' => 'Teste'])->assertForbidden();
-        $this->actingAs($this->admin())->get('/historico')->assertForbidden();
+        $this->actingAs($this->admin())->get('/historico')->assertOk();
+        $this->get('/inicio')->assertOk();
+        $this->get('/simulados/novo')->assertOk();
+        $own = Simulation::where('user_id', $candidate->id)->firstOrFail();
+        $this->get("/simulados/{$own->id}")->assertForbidden();
+        $this->get("/simulados/{$own->id}/resultado")->assertForbidden();
     }
 
     public function test_admin_can_create_another_catalog_and_activate_only_complete_questions(): void

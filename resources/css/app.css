@@ -59,6 +59,7 @@ button.text-link:disabled { opacity: .55; }
 .nav-item { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 47px; padding: 10px 12px; margin-bottom: 4px; border-radius: 9px; color: var(--muted); font-size: .89rem; font-weight: 630; white-space: nowrap; }
 .nav-item:hover { background: var(--canvas); color: var(--ink); }
 .nav-item.nav-active { background: var(--primary-soft); color: var(--primary-hover); }
+.nav-group + .nav-group { margin-top: 22px; }
 .sidebar-profile { margin-top: auto; padding: 17px 2px 3px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
 .avatar { width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center; border-radius: 50%; color: var(--primary-hover); background: var(--primary-soft); font-size: .73rem; font-weight: 760; }
 .profile-copy { min-width: 0; flex: 1; }
@@ -356,6 +357,7 @@ progress::-moz-progress-bar { border-radius: 8px; background: var(--primary); }
     .sidebar nav { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 4px; flex-wrap: wrap; }
     .nav-item { width: auto; padding: 7px 10px; min-height: 39px; margin: 0; font-size: .83rem; }
     .nav-label { display: none; }
+    .nav-group { display: contents; }
     .sidebar-profile { margin: 0; padding: 0; border: 0; }
     .profile-copy { display: none; }
     .topbar { min-height: 45px; padding: 7px 14px; }
