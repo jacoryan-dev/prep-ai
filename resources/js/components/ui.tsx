@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, CheckCircle2, CircleAlert, ClipboardList, History, LayoutDashboard, LogOut, Plus, Scale, Layers3, type LucideIcon } from 'lucide-react';
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import { ArrowUpRight, Check, CheckCircle2, CircleAlert, ClipboardList, Eye, EyeOff, History, LayoutDashboard, LogOut, Plus, Scale, Layers3, type LucideIcon } from 'lucide-react';
+import { useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import type { HistoryRow, Shared } from '../types';
 
 export const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
@@ -81,6 +81,42 @@ export function Input({ error, hint, label, id, ...props }: InputHTMLAttributes<
     return <Field id={id} label={label} error={error} hint={hint}>
         <input id={id} {...props} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined} />
     </Field>;
+}
+
+export function PasswordInput({ error, hint, label, id, children, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { label: string; id: string; error?: string; hint?: string; children?: ReactNode }) {
+    const [visible, setVisible] = useState(false);
+    const describedBy = [error && `${id}-error`, hint && `${id}-hint`, children && `${id}-rules`].filter(Boolean).join(' ') || undefined;
+    return <Field id={id} label={label} error={error} hint={hint}>
+        <div className="password-control">
+            <input id={id} {...props} type={visible ? 'text' : 'password'} aria-invalid={Boolean(error)} aria-describedby={describedBy} />
+            <button type="button" className="password-toggle" onClick={() => setVisible((value) => !value)} aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={visible} aria-controls={id} title={visible ? 'Ocultar senha' : 'Mostrar senha'}>
+                {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </button>
+        </div>
+        {children && <div id={`${id}-rules`}>{children}</div>}
+    </Field>;
+}
+
+export const passwordRules = [
+    { label: 'Pelo menos 8 caracteres', test: (value: string) => value.length >= 8 },
+    { label: 'Uma letra maiúscula', test: (value: string) => /\p{Lu}/u.test(value) },
+    { label: 'Uma letra minúscula', test: (value: string) => /\p{Ll}/u.test(value) },
+    { label: 'Um número', test: (value: string) => /\p{N}/u.test(value) },
+    { label: 'Um caractere especial', test: (value: string) => /[\p{Z}\p{S}\p{P}]/u.test(value) },
+];
+
+export const passwordIsStrong = (value: string) => passwordRules.every((rule) => rule.test(value));
+
+export function PasswordChecklist({ value }: { value: string }) {
+    return <ul className="password-rules" aria-label="Requisitos da senha">
+        {passwordRules.map((rule) => {
+            const ok = rule.test(value);
+            return <li key={rule.label} className={ok ? 'rule-ok' : undefined}>
+                {ok ? <Check size={14} aria-hidden="true" /> : <span className="rule-dot" aria-hidden="true" />}
+                {rule.label}<span className="sr-only">{ok ? ' (atendido)' : ' (pendente)'}</span>
+            </li>;
+        })}
+    </ul>;
 }
 
 export function Empty({ Icon = ClipboardList, title, text, action }: { Icon?: LucideIcon; title: string; text: string; action?: ReactNode }) {

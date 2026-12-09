@@ -14,7 +14,17 @@ trait PasswordValidationRules
      */
     protected function passwordRules(): array
     {
-        return ['required', 'string', Password::default(), 'confirmed'];
+        return ['required', 'string', Password::default()];
+    }
+
+    /**
+     * Get the validation rules used to validate the password confirmation.
+     *
+     * @return array<int, string>
+     */
+    protected function passwordConfirmationRules(): array
+    {
+        return ['required', 'string', 'same:password'];
     }
 
     /**
